@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clockwork engine No. 37</title>
+<meta name="claude:search" content="Interactive 3D explainer of an antique German clockwork tin locomotive, number 37. Play or scrub an animation of it being put together, wound up and driven along a printed track. Take it apart, click any gear, tab or wheel to see what it does and how it fits, and wind and run it yourself. Yellow and maroon exploded-view toy train viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Besley:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#efc041,#a87b22);--glow:light-dark(#f8d873,#c4953a);--tin:light-dark(#45201b,#2b1311);--deep:light-dark(#331512,#1c0b0a);--line:light-dark(#6d3d33,#55302a);--text:#fdf6ea;--soft:#e2c9b6;--gold:#eebf55;--ink:#2a100c;--red:#c62a17}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--tin);color:var(--text);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(330px,400px);overflow:hidden}
+h1,h2{font-family:Besley,Rockwell,Georgia,serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:24px}h2{font-size:32px}h3{font-size:17px;font-weight:600;margin:22px 0 6px;color:var(--gold)}
+p{margin:0 0 12px;max-width:62ch}ul,ol{list-style:none;margin:0;padding:0}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:8px 20px 0;border-bottom:2px solid var(--gold);box-shadow:0 3px 0 var(--tin),0 4px 0 var(--gold);z-index:3}
+nav{display:flex;margin-left:auto}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+nav button{border:0;background:none;min-height:46px;padding:0 16px;font-weight:600;color:var(--soft);border-radius:8px 8px 0 0}
+nav button:hover{color:var(--text)}nav button[aria-selected=true]{background:var(--gold);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}#stage :focus-visible{outline-color:var(--ink)}
+#stage{position:relative;margin-top:4px;background:radial-gradient(ellipse 60% 62% at 50% 46%,var(--glow),var(--field));overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#lines,#tags{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}#lines g,.tag{transition:opacity .25s}#lines line{stroke:var(--ink);stroke-width:1.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
+.tag{position:absolute;left:0;top:0;background:var(--ink);color:#fff;font-weight:500;font-size:15px;line-height:1.2;padding:5px 9px;border-radius:5px;white-space:nowrap}
+#tip{position:absolute;left:0;top:0;background:#fff;color:var(--ink);padding:7px 11px;border-radius:6px;box-shadow:0 3px 12px #2a100c55;pointer-events:none;max-width:260px}#tip b{font-weight:600;display:block}#tip.pinned{pointer-events:auto}#tip button{background:var(--red);color:#fff;border:0;border-radius:5px;min-height:44px;padding:0 14px;margin-top:6px;font-weight:600}
+#recentre{position:absolute;right:12px;top:12px;background:#fff;color:var(--ink);border:0;border-radius:6px;min-height:44px;padding:0 14px;font-weight:600}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--ink);text-align:center;padding:24px;font-weight:600}#load p{margin:0}#load progress{width:min(280px,70vw);accent-color:var(--red)}
+#bar{grid-column:1;background:var(--deep);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));min-height:92px;display:grid;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.grow{flex:1 1 220px}
+.btn{border:2px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600}.btn:hover{border-color:var(--gold)}.btn:disabled{opacity:.45;cursor:default;border-color:var(--line)}.btn.main{background:var(--red);border-color:var(--red);color:#fff;display:inline-flex;align-items:center;gap:8px;min-width:112px;justify-content:center}.btn.main:hover{background:#a92110}.btn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+svg{fill:currentColor}.btn svg{width:22px;height:22px;flex:none}.icon{padding:0 10px;display:inline-grid;place-items:center}
+.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-2px}.seg .btn:first-child{border-radius:8px 0 0 8px;margin:0}.seg .btn:last-child{border-radius:0 8px 8px 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--gold)}input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--gold)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--red);margin-top:-9px}input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:5px solid var(--red)}
+label{font-weight:500}select{background:var(--tin);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px;font-size:16px}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+#chapters{display:flex;gap:3px}#chapters button{flex:1 1 0;border:0;background:none;color:var(--soft);font-size:14px;font-weight:500;padding:2px 0 0 6px;text-align:left;border-left:2px solid var(--line);white-space:nowrap;overflow:hidden;min-height:26px}#chapters button[aria-current]{color:var(--gold);border-color:var(--gold)}#chapters button:hover{color:#fff}
+#panel{grid-area:2/2/4/3;margin-top:4px;padding:24px 24px 40px;overflow-y:auto;border-left:1px solid var(--line);scrollbar-color:var(--line) transparent}
+.where{color:var(--gold);font-weight:600;margin:0 0 4px}#say-build>p:not(.where),#p-text{font-size:17px;margin-top:12px}#b-text{min-height:6.1em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1.5px solid var(--line);background:var(--deep);border-radius:22px;min-height:44px;padding:0 15px;font-weight:500;text-align:left}.chip:hover{border-color:var(--gold)}.chip[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#steps{margin-top:6px;border-top:1px solid var(--line)}#steps .head{padding:14px 0 2px;color:var(--gold);font-weight:600}#steps button,#p-items button{display:block;width:100%;text-align:left;border:0;background:none;min-height:44px;padding:0 10px;border-radius:6px;border-bottom:1px solid var(--line)}#steps button:hover,#p-items button:hover{background:var(--deep)}#steps button.done{color:var(--soft)}#steps button[aria-current]{background:var(--gold);color:var(--ink);font-weight:600}
+#find{width:100%;min-height:46px;border-radius:8px;border:2px solid var(--line);background:var(--deep);padding:0 14px;font-size:16px;margin:14px 0 10px}#find::placeholder{color:var(--soft);opacity:1}
+dl{margin:18px 0 0;display:grid;gap:12px}dt{color:var(--gold);font-weight:600}dd{margin:0}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.nums div{line-height:1.25}.nums b{display:block;font:800 28px/1.1 Besley,Rockwell,Georgia,serif}.nums span{font-size:14px;color:var(--soft)}
+.meter{height:12px;border-radius:6px;background:var(--deep);overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
+#train button{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;min-height:62px;padding:6px}#train button:hover,#train button:focus-visible{background:var(--deep)}#train b{font:800 30px/1 Besley,Rockwell,Georgia,serif;text-align:right}#train span{font-weight:600}#train small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#section{width:100%;height:auto;display:block;background:var(--field);border-radius:8px;margin:10px 0 8px}#section .g{fill:#a49a8c}#section .t{fill:#6a4833}#section .r{fill:#d8d2c8;stroke:var(--ink)}#section .w{fill:#6b655d;stroke:var(--ink)}#section .d{stroke:var(--red);stroke-width:1.5;fill:none}#section text{font:600 15px Barlow,sans-serif;text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:var(--field);stroke-width:4px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500;font-size:14px}td:nth-child(n+2){white-space:nowrap}
+details{margin-top:26px;border-top:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--gold);cursor:pointer}summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto;margin-right:6px}details[open] summary::after{transform:rotate(-135deg)}
+@media(max-width:899px){
+body{grid-template:auto minmax(0,1.25fr) auto minmax(0,1fr)/minmax(0,1fr)}#panel{grid-area:4/1/5/2;margin:0;border:0;padding:18px 20px 36px}h1{font-size:21px}h2{font-size:27px}nav{margin-left:0}header{padding:8px 16px 0;gap:2px 20px}nav button{padding:0 13px}#bar{min-height:0;padding:8px 16px}#b-text{min-height:0}}
+@media(max-width:560px){nav{width:100%}nav button{flex:1 1 auto;padding:0 6px;font-size:15px}#chapters{display:none}.tag{font-size:14px;padding:4px 7px}#play{min-width:92px}.btn{padding:0 12px}.icon{padding:0 8px}.row{gap:8px}#prev,#next{flex:none}#speed{margin-left:auto}h1{font-size:19px}}
+@media(max-height:560px) and (min-width:700px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(280px,340px)}#panel{grid-area:2/2/4/3;padding:14px 18px}#bar{min-height:0;padding:6px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Clockwork engine No. 37</h1>
+  <nav role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-build" aria-controls="panel" aria-selected="true">Put it together</button>
+    <button type="button" role="tab" id="tab-parts" aria-controls="panel" aria-selected="false">Parts</button>
+    <button type="button" role="tab" id="tab-run" aria-controls="panel" aria-selected="false">Run it</button>
+    <button type="button" role="tab" id="tab-track" aria-controls="panel" aria-selected="false">Track</button>
+  </nav>
+</header>
+
+<section id="stage" aria-label="3D model">
+  <canvas id="view" aria-label="3D model of the engine. Drag to turn it, scroll or pinch to zoom, and click a part for its name."></canvas>
+  <svg id="lines" aria-hidden="true"></svg><div id="tags" aria-hidden="true"></div>
+  <button type="button" id="recentre" hidden>Reset view</button>
+  <div id="tip" hidden></div>
+  <div id="load" role="status"><p id="load-say">Loading the 3D model</p><progress id="load-bar" max="6" value="0" aria-label="Loading"></progress></div>
+</section>
+
+<section id="bar" aria-label="Controls">
+  <div id="bar-build">
+    <div id="chapters"></div>
+    <input type="range" id="time" min="0" value="0" aria-label="Position in the animation">
+    <div class="row">
+      <button type="button" class="btn icon" id="prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+      <button type="button" class="btn main" id="play">Play</button>
+      <button type="button" class="btn icon" id="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+      <select id="speed" aria-label="Playback speed"><option value=".5">Half speed</option><option value="1" selected>Normal speed</option><option value="2">Double speed</option></select>
+    </div>
+  </div>
+  <div id="bar-parts" hidden><div class="slide"><label for="apart">Together</label><input type="range" id="apart" min="0" max="100" value="0"><span>Taken apart</span></div></div>
+  <div id="bar-run" hidden><div class="row">
+    <button type="button" class="btn main" id="wind">Wind half a turn</button>
+    <button type="button" class="btn" id="lever">Release the brake</button>
+    <button type="button" class="btn" id="see" aria-pressed="true">See inside</button>
+    <span class="seg" id="where" role="group" aria-label="Where it runs"><button type="button" class="btn" data-on="stand" aria-pressed="true">Off the track</button><button type="button" class="btn" data-on="track" aria-pressed="false">On the track</button></span>
+    <div class="slide grow"><label for="rate">Slow</label><input type="range" id="rate" min="8" max="140" value="45" aria-label="Speed on screen"><span>Fast</span></div>
+  </div></div>
+  <div id="bar-track" hidden><div class="row">
+    <span class="seg" id="looks" role="group" aria-label="View"><button type="button" class="btn" data-look="above" aria-pressed="true">Above</button><button type="button" class="btn" data-look="below" aria-pressed="false">Below</button><button type="button" class="btn" data-look="wheel" aria-pressed="false">Wheel on rail</button></span>
+    <div class="slide grow"><label for="sep">Joined</label><input type="range" id="sep" min="0" max="100" value="0"><span>Apart</span></div>
+  </div></div>
+</section>
+
+<main id="panel" role="tabpanel" tabindex="-1">
+  <section id="say-build">
+    <p class="where" id="b-ch">Ready to start</p><h2 id="b-title">Finished engine</h2>
+    <p id="b-text">This is a clockwork tin engine with the number 37 on its cab. Press Play to see it come apart, go back together, wind up and drive along its track. Drag the picture to look around.</p>
+    <h3 id="b-parts-h" hidden>Parts in this step</h3><div class="chips" id="b-parts"></div>
+    <h3>All steps</h3><ol id="steps"></ol>
+    <p style="margin-top:20px;color:var(--soft)">The order is worked out from how the parts overlap. The factory may have done some steps differently.</p>
+  </section>
+
+  <section id="say-parts" hidden>
+    <div id="p-list">
+      <h2>Every part</h2>
+      <input type="search" id="find" placeholder="Find a part" aria-label="Find a part" autocomplete="off">
+      <div class="chips" id="filters"></div><p id="p-count" role="status" style="margin:12px 0 0"></p><div id="p-items"></div>
+      <details><summary>What is measured and what is estimated</summary>
+        <p>Four sizes were measured on the real engine: 23.6 mm between the wheels, 34.8 mm between the axles, 5.8 mm for each wheel’s thickness and 21.1 mm across the part that rolls on the rail.</p>
+        <p>The width over both wheels was measured as 33 to 34 mm, but 23.6 plus two wheels makes 35.2 mm. The photos fit 35.2 mm, so the model uses that.</p>
+        <p>Everything else comes from the photos. That includes the 29.2 mm flange size and the number of teeth on each gear. The ratchet, the click and the inside of the governor could not be seen, so they are drawn the way such toys are usually made.</p>
+        <p>The model is straight and undamaged. The real engine has dents, worn paint and a slight twist.</p></details>
+    </div>
+    <div id="p-one" hidden>
+      <div class="row"><button type="button" class="btn" id="back">All parts</button><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn icon" id="p-prev" aria-label="Previous part"><svg viewBox="0 0 24 24"><path d="M15 5v14l-9-7z"/></svg></button><button type="button" class="btn icon" id="p-next" aria-label="Next part"><svg viewBox="0 0 24 24"><path d="M9 5v14l9-7z"/></svg></button></span></div>
+      <p class="where" id="p-group" style="margin-top:18px"></p><h2 id="p-name"></h2><p id="p-text"></p>
+      <button type="button" class="btn main" id="again">Show how it fits</button>
+      <dl><div><dt>How it fits</dt><dd id="p-fit"></dd></div><div><dt>Touches or works with</dt><dd class="chips" id="p-with" style="margin-top:6px"></dd></div><div><dt>Size in the model</dt><dd id="p-size"></dd></div><div><dt>How sure we are</dt><dd id="p-sure"></dd></div></dl>
+    </div>
+  </section>
+
+  <section id="say-run" hidden>
+    <h2>Run it yourself</h2><p id="r-say" role="status" style="margin-top:12px;min-height:3em">The brake is on. Release the lever to start.</p>
+    <div class="meter" aria-hidden="true"><i id="gauge"></i></div>
+    <div class="nums"><div><b id="r-turns">2.0</b><span>key turns left in the spring</span></div><div><b id="r-left">7.6 m</b><span>it could still travel</span></div><div><b id="r-wheel">0</b><span>turns made by the wheels</span></div></div>
+    <h3>For each turn of the great wheel</h3><p>Every gear pair trades force for speed. Point at a row to light up its gears.</p><ol id="train"></ol>
+    <h3>Why it doesn’t race off</h3><p>The governor has to spin 6⅔ times for every turn of the wheels, so a little rubbing there holds the whole engine back. The brake uses the same trick: a light touch on the fast drum stops everything.</p>
+    <p style="color:var(--soft)">Distances are calculated from the gear teeth, which were counted from photos. The real top speed isn’t known, so the slider only sets the speed on screen.</p>
+  </section>
+
+  <section id="say-track" hidden>
+    <h2>Track that fits the wheels</h2><p style="margin-top:12px">The track is 520 mm long, in three identical 173.33 mm pieces that fit a Bambu X1C. Two bow-tie keys underneath lock each joint.</p>
+    <h3>Wheels on the rails, in mm</h3><svg id="section" viewBox="0 0 356 342" role="img" aria-label="Cross-section, to scale. The wheels are 35.2 mm apart on the outside and 23.6 mm on the inside. The rails are 28.0 mm apart."></svg>
+    <p>Each wheel can move about 0.7 mm sideways before its flange touches the rail. Standard O gauge track is 32 mm wide, so this engine needs its own.</p>
+    <h3>Print the fit test first</h3><p>It has two short track pieces, two keys and four small gauges marked 27.5, 28.0, 28.5 and 29.0. The right gauge lets the engine roll freely without dropping between the rails. Check that the flanges clear the spikes too.</p>
+    <table><thead><tr><th>Plate</th><th>Time</th><th>Filament</th></tr></thead><tbody><tr><td>Fit test</td><td>2.2 h</td><td>45 g</td></tr><tr><td>Three track pieces</td><td>9.5 h</td><td>186 g</td></tr><tr><td>Keys and end plugs</td><td>0.3 h</td><td>4 g</td></tr></tbody></table>
+    <p style="margin-top:12px;color:var(--soft)">Times are from Bambu Studio for a 0.4 mm nozzle and matte PLA, with no supports. Nothing has been printed yet.</p>
+  </section>
+</main>
+
+<script>
+const seg = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a))), smooth = u => u * u * (3 - 2 * u);
+const MODEL = { meshes: {}, add(info, b64) { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); for (const k in info) { info[k].buf = a.buffer; MODEL.meshes[k] = info[k]; } } };
+</script>
+<script src="parts.js"></script><script src="scene.js"></script><script src="app.js"></script>
+<script>
+{
+  // the big files load one after another, so the bar shows real progress
+  const files = ['https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js', 'model/clockwork.js', 'model/body.js', 'model/track.js', 'model/artwork.js'], bar = document.getElementById('load-bar'), say = document.getElementById('load-say'), fail = t => { bar.hidden = true; say.textContent = t; };
+  let left = files.length; const done = () => { bar.value = 6 - left; if (--left) return; say.textContent = 'Putting it together'; setTimeout(() => { try { startApp(); } catch (e) { console.error(e); fail(/WebGL/i.test(e.message) ? 'This page needs WebGL to show the 3D model. Try another browser, or turn on hardware acceleration.' : 'The 3D model could not start. Reload the page to try again.'); } }, 30); };
+  for (const f of files) { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = done; s.onerror = () => fail('Part of the 3D model did not load. Check your connection and reload the page.'); document.body.append(s); }
+}
+</script>
+</body>
+</html>
