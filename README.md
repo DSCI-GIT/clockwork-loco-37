@@ -8,7 +8,7 @@ A Blender model of an antique German clockwork tin locomotive, with its working 
 |---|---|
 | ![Clockwork from the key side](renders/03_clockwork_key_side.png) | ![Clockwork from the gear side](renders/04_clockwork_gear_side.png) |
 
-**To open the interactive guide:** choose Code > Download ZIP, unzip it and open `website/index.html` in a browser.
+**[Open the interactive 3D guide](https://dsci-git.github.io/clockwork-loco-37/)**: watch the engine go together, take it apart, wind it up and run it.
 
 **What is estimated:** the model was made from photos and five measurements. The tooth counts were read from the photos. The ratchet, its click and the inside of the governor could not be seen, so they are best guesses. The track has not been printed yet, so print the fit test first.
 
